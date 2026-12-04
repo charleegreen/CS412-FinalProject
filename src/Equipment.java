@@ -3,4 +3,5 @@ public class Equipment {
     private boolean available;
 
 
+
 }

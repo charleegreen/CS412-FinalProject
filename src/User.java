@@ -10,8 +10,8 @@ abstract public class User {
     private String username;
     private String password;
 
-    static private ArrayList<Equipment> allEquipment;
-    static private ArrayList<User> allCustomers;
+    static private ArrayList<Equipment> allEquipment = new ArrayList<Equipment>();
+    static private ArrayList<User> allUsers = new ArrayList<User>();
 
     public User() {
         System.out.println("general user created");

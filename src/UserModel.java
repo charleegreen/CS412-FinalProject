@@ -9,7 +9,7 @@ public class UserModel {
         try {
             connection = DatabaseConnection.getConnection();
             System.out.println("successful connection");
-            
+
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
