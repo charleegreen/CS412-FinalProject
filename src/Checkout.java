@@ -1,16 +1,32 @@
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Date;
 
 public class Checkout {
     private Customer customer;
     private Equipment equipment;
+    private Date checkoutDate;
+    private Date ReturnDate;
+
 
     private ArrayList<Checkout> allcheckouts = new ArrayList<Checkout>();
 
     public Checkout() {System.out.println("basic checkout made");}
 
-    public Checkout(Customer customer, Equipment equipment) {
+    public Checkout(Customer customer, Equipment equipment, Date checkoutDate, Date returnDate) {
         setCustomer(customer);
         setEquipment(equipment);
+        setReturnDate(returnDate);
+        setCheckoutDate(checkoutDate);
+    }
+
+    public void updateReturn(Equipment e){
+        for (Checkout c : allcheckouts) {
+            if (c.getEquipment() == e){
+                c.setReturnDate(Date.from(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant()));
+            }
+        }
     }
 
     public Customer getCustomer() {
@@ -29,6 +45,14 @@ public class Checkout {
         this.equipment = equipment;
     }
 
+    public void setCheckoutDate(Date checkoutDate) {
+        this.checkoutDate = checkoutDate;
+    }
+
+    public void setReturnDate(Date returnDate) {
+        ReturnDate = returnDate;
+    }
+
     public ArrayList<Checkout> getAllcheckouts() {
         return allcheckouts;
     }
@@ -36,4 +60,6 @@ public class Checkout {
     public void setAllcheckouts(ArrayList<Checkout> allcheckouts) {
         this.allcheckouts = allcheckouts;
     }
+
+
 }
