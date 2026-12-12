@@ -10,6 +10,7 @@ abstract public class User {
     private String username;
     private String password;
 
+
     static private ArrayList<User> allUsers = new ArrayList<User>();
 
     public User() {
@@ -34,4 +35,7 @@ abstract public class User {
     public void setPassword(String password) {
         this.password = password;
     }
+
+    abstract ArrayList<Equipment> viewEquipment();
+
 }
