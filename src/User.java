@@ -10,20 +10,28 @@ abstract public class User {
     private String username;
     private String password;
 
-    static private ArrayList<Equipment> allEquipment = new ArrayList<Equipment>();
     static private ArrayList<User> allUsers = new ArrayList<User>();
 
     public User() {
         System.out.println("general user created");
     }
 
-    public User(String name) {
+    public User(String name, String username, String password) {
+        System.out.println("Full User Created");
         setName(name);
+        setPassword(password);
+        setUsername(username);
     }
 
     public void setName(String name) {
         this.name = name;
     }
 
+    public void setUsername(String username) {
+        this.username = username;
+    }
 
+    public void setPassword(String password) {
+        this.password = password;
+    }
 }
