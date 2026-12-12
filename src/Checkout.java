@@ -8,6 +8,7 @@ public class Checkout {
     private Equipment equipment;
     private Date checkoutDate;
     private Date ReturnDate;
+    private boolean returned;
 
 
     static private ArrayList<Checkout> allcheckouts = new ArrayList<Checkout>();
@@ -18,6 +19,7 @@ public class Checkout {
         setCustomer(customer);
         setEquipment(equipment);
         setReturnDate(returnDate);
+        setReturned(false);
         setCheckoutDate(Date.from(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant()));
         registerCheckout(this);
     }
@@ -31,13 +33,15 @@ public class Checkout {
 
     public void updateReturn(Checkout c){
                 c.setReturnDate(Date.from(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant()));
+                c.setReturned(true);
     }
 
     public void ReturnedEquipment(Equipment e) {
         Equipment eq = new Equipment();
         Date now = Date.from(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant());
+
         for (Checkout c : allcheckouts) {
-            if (c.equipment == e) {
+            if (c.equipment == e && !c.returned) {
                 updateReturn(c);
                 eq.changeAvailability(e);
             }
@@ -52,12 +56,20 @@ public class Checkout {
         this.customer = customer;
     }
 
+    public Date getReturnDate() {
+        return ReturnDate;
+    }
+
     public Equipment getEquipment() {
         return equipment;
     }
 
     public void setEquipment(Equipment equipment) {
         this.equipment = equipment;
+    }
+
+    public void setReturned(boolean returned) {
+        this.returned = returned;
     }
 
     public void setCheckoutDate(Date checkoutDate) {

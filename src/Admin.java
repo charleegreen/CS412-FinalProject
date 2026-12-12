@@ -11,7 +11,7 @@ public class Admin extends User {
         Equipment eq = new Equipment();
         ArrayList<Equipment> list= eq.getAllEquipment();
         for (Equipment equip : list) {
-            if (equip.getName() == equipmentName) {
+            if (equipmentName.equalsIgnoreCase(equip.getName())) {
                 equip.setName(newName);
                 equip.setAvailable(newAvailability);
             }
