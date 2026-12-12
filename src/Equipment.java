@@ -28,6 +28,16 @@ public class Equipment {
         allEquipment.remove(e);
     }
 
+    public void changeAvailability(Equipment e){
+        for (Equipment eq : allEquipment) {
+            if (eq == e) {
+                if (e.isAvailable() == true){
+                    e.setAvailable(false);
+                } else { e.setAvailable(true);}
+            } else { System.out.println("Equipment does not exist yet");}
+        }
+    }
+
     public String getName() {
         return name;
     }

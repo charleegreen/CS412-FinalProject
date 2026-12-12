@@ -2,15 +2,6 @@ import java.util.ArrayList;
 
 public class Customer extends User {
 
-    public ArrayList<Equipment> viewAvailable() {
-        ArrayList<Equipment> available = new ArrayList<Equipment>();
-        //create loop to only add equipment to available if
-        //available = True
-
-
-        return available;
-    }
-
 
     @Override
     ArrayList<Equipment> viewEquipment() {
@@ -23,5 +14,11 @@ public class Customer extends User {
             }
         }
         return available;
+    }
+
+    public void checkOutEquipment(Equipment e){
+        Checkout checkout = new Checkout(this, e);
+        Equipment equipment = new Equipment();
+        equipment.changeAvailability(e);
     }
 }
