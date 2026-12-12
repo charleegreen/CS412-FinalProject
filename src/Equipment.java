@@ -24,6 +24,10 @@ public class Equipment {
         return allEquipment;
     }
 
+    public void RemoveEquipment(Equipment e){
+        allEquipment.remove(e);
+    }
+
     public String getName() {
         return name;
     }
@@ -39,4 +43,5 @@ public class Equipment {
     public void setAvailable(boolean available) {
         this.available = available;
     }
+
 }

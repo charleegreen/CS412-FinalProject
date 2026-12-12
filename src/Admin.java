@@ -10,21 +10,13 @@ public class Admin extends User {
         e.getAllEquipment().add(equipment);
     }
 
-    public void EditEquipment(String equipmentName){
+    public void EditEquipment(String equipmentName, String newName, boolean newAvailability){
         Equipment eq = new Equipment();
         ArrayList<Equipment> list= eq.getAllEquipment();
         for (Equipment equip : list) {
             if (equip.getName() == equipmentName) {
-                InputStreamReader inputStreamReader = new InputStreamReader(System.in);
-                BufferedReader bufferedReader = new BufferedReader(inputStreamReader);
-                try {
-                    System.out.print("Enter New Equipment Name: ");
-                    equip.setName(bufferedReader.readLine());
-                    System.out.print("Enter New Availability: ");
-                    equip.setAvailable(Boolean.parseBoolean(bufferedReader.readLine()));
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
-                }
+                equip.setName(newName);
+                equip.setAvailable(newAvailability);
             }
         }
     }
@@ -35,5 +27,10 @@ public class Admin extends User {
         Equipment equipment = new Equipment();
         ArrayList<Equipment> all = equipment.getAllEquipment();
         return all;
+    }
+
+    public void RemoveEquipment(Equipment equipment) {
+        Equipment e = new Equipment();
+        e.RemoveEquipment(equipment);
     }
 }
