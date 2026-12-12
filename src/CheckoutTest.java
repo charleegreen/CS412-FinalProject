@@ -11,21 +11,46 @@ class CheckoutTest {
 
     private Customer customer;
     private Equipment bike;
+    private Equipment kayak;
 
     @BeforeEach
     void setUp() {
+        // Both lists are static, so reset both before every test.
         Equipment.setAllEquipment(new ArrayList<>());
+        new Checkout().getAllcheckouts().clear();
+
         customer = new Customer();
         bike = new Equipment("Bike", true);
+        kayak = new Equipment("Kayak", true);
+        bike.getAllEquipment().add(bike);
+        bike.getAllEquipment().add(kayak);
     }
 
     @Test
     @DisplayName("Full constructor stores customer and equipment")
     void constructorStoresFields() {
-        Checkout c = new Checkout(customer, bike, new Date(), new Date());
+        Checkout c = new Checkout(customer, bike, new Date());
 
         assertSame(customer, c.getCustomer());
         assertSame(bike, c.getEquipment());
+    }
+
+    @Test
+    @DisplayName("Full constructor registers the checkout in the shared list")
+    void constructorRegisters() {
+        Checkout c = new Checkout(customer, bike, new Date());
+
+        assertEquals(1, c.getAllcheckouts().size());
+        assertSame(c, c.getAllcheckouts().get(0));
+    }
+
+    @Test
+    @DisplayName("Empty constructor does NOT register anything")
+    void emptyConstructorDoesNotRegister() {
+        new Checkout();
+        new Checkout();
+
+        assertTrue(new Checkout().getAllcheckouts().isEmpty());
     }
 
     @Test
@@ -33,7 +58,6 @@ class CheckoutTest {
     void settersWork() {
         Checkout c = new Checkout();
         Customer other = new Customer();
-        Equipment kayak = new Equipment("Kayak", true);
 
         c.setCustomer(other);
         c.setEquipment(kayak);
@@ -43,38 +67,59 @@ class CheckoutTest {
     }
 
     @Test
-    @DisplayName("A new Checkout starts with an empty checkout list")
+    @DisplayName("Checkout list starts empty after reset")
     void startsEmpty() {
-        Checkout c = new Checkout();
-
-        assertNotNull(c.getAllcheckouts());
-        assertTrue(c.getAllcheckouts().isEmpty());
+        assertNotNull(new Checkout().getAllcheckouts());
+        assertTrue(new Checkout().getAllcheckouts().isEmpty());
     }
 
     @Test
-    @DisplayName("setAllcheckouts replaces the list")
-    void setAllCheckouts() {
-        Checkout c = new Checkout();
-        ArrayList<Checkout> list = new ArrayList<>();
-        list.add(new Checkout(customer, bike, new Date(), new Date()));
-
-        c.setAllcheckouts(list);
-
-        assertSame(list, c.getAllcheckouts());
-        assertEquals(1, c.getAllcheckouts().size());
-    }
-
-    @Test
-    @DisplayName("Checkouts made through different objects end up in the same list")
+    @DisplayName("Checkouts made through one object are seen by every object")
     void checkoutListIsShared() {
-        // Customer.returnEquipment makes a brand new Checkout() and calls
-        // updateReturn on it, so it only works if every Checkout sees the
-        // same list of checkouts.
-        Checkout first = new Checkout();
-        first.getAllcheckouts().add(new Checkout(customer, bike, new Date(), new Date()));
+        new Checkout(customer, bike, new Date());
+        new Checkout(customer, kayak, new Date());
 
-        Checkout second = new Checkout();
+        assertEquals(2, new Checkout().getAllcheckouts().size());
+    }
 
-        assertEquals(1, second.getAllcheckouts().size());
+    @Test
+    @DisplayName("ReturnedEquipment makes the returned item available")
+    void returnedEquipmentFreesItem() {
+        new Checkout(customer, bike, new Date());
+
+        new Checkout().ReturnedEquipment(bike);
+
+        assertTrue(bike.isAvailable());
+    }
+
+    @Test
+    @DisplayName("ReturnedEquipment doesn't touch other checked-out items")
+    void returnedEquipmentOnlyThatItem() {
+        new Checkout(customer, bike, new Date());
+        new Checkout(customer, kayak, new Date());
+
+        new Checkout().ReturnedEquipment(bike);
+
+        assertTrue(bike.isAvailable());
+        assertFalse(kayak.isAvailable());
+    }
+
+    @Test
+    @DisplayName("ReturnedEquipment does nothing for an item with no checkout")
+    void returnedEquipmentNoCheckout() {
+        new Checkout().ReturnedEquipment(bike);
+
+        assertTrue(bike.isAvailable());
+    }
+
+    @Test
+    @DisplayName("Item with an older, already-returned checkout still ends up available")
+    void returnedEquipmentWithHistory() {
+        new Checkout(customer, bike, new Date());   // last week's checkout (already returned)
+        new Checkout(customer, bike, new Date());   // today's checkout
+
+        new Checkout().ReturnedEquipment(bike);
+
+        assertTrue(bike.isAvailable());
     }
 }

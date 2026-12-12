@@ -14,11 +14,19 @@ public class Checkout {
 
     public Checkout() {System.out.println("basic checkout made");}
 
-    public Checkout(Customer customer, Equipment equipment, Date checkoutDate, Date returnDate) {
+    public Checkout(Customer customer, Equipment equipment,Date returnDate) {
         setCustomer(customer);
         setEquipment(equipment);
         setReturnDate(returnDate);
-        setCheckoutDate(checkoutDate);
+        setCheckoutDate(Date.from(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant()));
+        registerCheckout(this);
+    }
+
+    public void registerCheckout(Checkout c) {
+        Equipment e = new Equipment();
+        allcheckouts.add(c);
+        e.changeAvailability(c.equipment);
+
     }
 
     public void updateReturn(Checkout c){
@@ -63,10 +71,5 @@ public class Checkout {
     public ArrayList<Checkout> getAllcheckouts() {
         return allcheckouts;
     }
-
-    public void setAllcheckouts(ArrayList<Checkout> allcheckouts) {
-        this.allcheckouts = allcheckouts;
-    }
-
 
 }

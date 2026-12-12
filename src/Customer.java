@@ -20,10 +20,7 @@ public class Customer extends User {
     }
 
     public void checkOutEquipment(Equipment e, Date expReturn){
-        Date now = Date.from(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant());
-        Checkout checkout = new Checkout(this, e, now, expReturn );
-        Equipment equipment = new Equipment();
-        equipment.changeAvailability(e);
+        Checkout checkout = new Checkout(this, e, expReturn );
     }
 
     public void returnEquipment(Equipment e) {

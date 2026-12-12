@@ -19,7 +19,7 @@ class CustomerTest {
     @BeforeEach
     void setUp() {
         Equipment.setAllEquipment(new ArrayList<>());
-        new Checkout().setAllcheckouts(new ArrayList<>());
+        new Checkout().getAllcheckouts().clear();
 
         customer = new Customer();
         bike = new Equipment("Bike", true);
