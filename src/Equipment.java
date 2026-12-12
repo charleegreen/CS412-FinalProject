@@ -38,6 +38,7 @@ public class Equipment {
         }
     }
 
+
     public String getName() {
         return name;
     }

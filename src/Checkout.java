@@ -10,7 +10,7 @@ public class Checkout {
     private Date ReturnDate;
 
 
-    private ArrayList<Checkout> allcheckouts = new ArrayList<Checkout>();
+    static private ArrayList<Checkout> allcheckouts = new ArrayList<Checkout>();
 
     public Checkout() {System.out.println("basic checkout made");}
 
@@ -21,10 +21,17 @@ public class Checkout {
         setCheckoutDate(checkoutDate);
     }
 
-    public void updateReturn(Equipment e){
-        for (Checkout c : allcheckouts) {
-            if (c.getEquipment() == e){
+    public void updateReturn(Checkout c){
                 c.setReturnDate(Date.from(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant()));
+    }
+
+    public void ReturnedEquipment(Equipment e) {
+        Equipment eq = new Equipment();
+        Date now = Date.from(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant());
+        for (Checkout c : allcheckouts) {
+            if (c.equipment == e) {
+                updateReturn(c);
+                eq.changeAvailability(e);
             }
         }
     }

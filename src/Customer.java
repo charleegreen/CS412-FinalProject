@@ -27,9 +27,7 @@ public class Customer extends User {
     }
 
     public void returnEquipment(Equipment e) {
-        Date now = Date.from(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant());
         Checkout checkout = new Checkout();
-        Equipment equipment = new Equipment();
-        checkout.updateReturn(e);
+        checkout.ReturnedEquipment(e);
     }
 }
