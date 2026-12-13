@@ -1,3 +1,5 @@
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -77,6 +79,10 @@ public class Checkout {
         return ReturnDate;
     }
 
+    public Date getCheckoutDate() {
+        return checkoutDate;
+    }
+
     public Equipment getEquipment() {
         return equipment;
     }
@@ -102,4 +108,11 @@ public class Checkout {
         return allcheckouts;
     }
 
+    public void prepareInsertStatement(PreparedStatement ps) throws SQLException {
+        ps.setInt(1, getCustomer().getId());
+        ps.setInt(2, getEquipment().getId());
+        ps.setDate(3, (new java.sql.Date(getCheckoutDate().getTime())));
+        ps.setDate(4, (new java.sql.Date(getReturnDate().getTime())));
+        ps.setBoolean(5, isReturned());
+    }
 }

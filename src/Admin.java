@@ -49,6 +49,11 @@ public class Admin extends User {
         return  new ArrayList<>(c.getAllcheckouts());
     }
 
+    @Override
+    String getRole() {
+        return "ADMIN";
+    }
+
     public ArrayList<Checkout> viewCheckoutsForOneEquipment(Equipment e) {
         Checkout c = new Checkout();
         ArrayList<Checkout> all = c.getAllcheckouts();

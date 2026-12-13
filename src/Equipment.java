@@ -1,8 +1,12 @@
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 
 public class Equipment {
     private String name;
     private boolean available;
+    private int id;
 
     static private ArrayList<Equipment> allEquipment = new ArrayList<Equipment>();
 
@@ -49,6 +53,14 @@ public class Equipment {
            System.out.println("Empty Equipment Name");
        }}
 
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
     public boolean isAvailable() {
         return available;
     }
@@ -57,4 +69,8 @@ public class Equipment {
         this.available = available;
     }
 
+    public void prepareInsertStatement(PreparedStatement ps) throws SQLException {
+        ps.setString(1, getName());
+        ps.setBoolean(2, isAvailable());
+    }
 }

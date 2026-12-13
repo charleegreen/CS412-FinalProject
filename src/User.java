@@ -3,12 +3,16 @@
 //I will have an easier time chaining commands if everyone is
 //a user and seperated down by customer and admin.
 
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 
 abstract public class User {
     private String name;
     private String username;
     private String password;
+    private int id;
 
 
     static private ArrayList<User> allUsers = new ArrayList<User>();
@@ -39,10 +43,35 @@ abstract public class User {
         this.password = password;
     }
 
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
     public String getName() {
         return name;
     }
 
+    public String getUsername() {
+        return username;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
     abstract ArrayList<Equipment> viewEquipment();
+
+    abstract String getRole();
+
+    public  void prepareInsertStatement(PreparedStatement ps) throws SQLException {
+        ps.setString(1,getName());
+        ps.setString(2, getUsername());
+        ps.setString(3, getPassword());
+        ps.setString(4,getRole());
+    };
 
 }

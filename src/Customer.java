@@ -1,3 +1,4 @@
+import java.sql.PreparedStatement;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -24,6 +25,11 @@ public class Customer extends User {
             }
         }
         return available;
+    }
+
+    @Override
+    String getRole() {
+        return "CUSTOMER";
     }
 
     public void checkOutEquipment(Equipment e, Date expReturn){
