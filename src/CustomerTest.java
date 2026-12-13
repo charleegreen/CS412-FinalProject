@@ -21,7 +21,7 @@ class CustomerTest {
         Equipment.setAllEquipment(new ArrayList<>());
         new Checkout().getAllcheckouts().clear();
 
-        customer = new Customer();
+        customer = new Customer("Taylor", "username", "password");
         bike = new Equipment("Bike", true);
         kayak = new Equipment("Kayak", false);
         bike.getAllEquipment().add(bike);

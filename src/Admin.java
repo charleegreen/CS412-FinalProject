@@ -2,6 +2,15 @@ import java.util.ArrayList;
 
 public class Admin extends User {
 
+    public Admin(){
+        System.out.println("basic admin");
+    }
+
+    public Admin(String name, String username, String password){
+        super(name, username, password);
+    }
+
+
     public void AddEquipment(Equipment equipment){
         Equipment e = new Equipment();
         e.getAllEquipment().add(equipment);

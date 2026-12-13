@@ -5,6 +5,13 @@ import java.util.Date;
 
 public class Customer extends User {
 
+    public Customer(){
+        System.out.println("basic customer");
+    }
+
+    public Customer(String name, String username, String password) {
+        super(name, username, password);
+    }
 
     @Override
     ArrayList<Equipment> viewEquipment() {
@@ -27,4 +34,6 @@ public class Customer extends User {
         Checkout checkout = new Checkout();
         checkout.ReturnedEquipment(e);
     }
+
+
 }

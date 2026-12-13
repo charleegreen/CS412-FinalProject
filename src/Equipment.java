@@ -44,8 +44,10 @@ public class Equipment {
     }
 
     public void setName(String name) {
-        this.name = name;
-    }
+       if (name != null && !name.isBlank()) { this.name = name;
+    } else {
+           System.out.println("Empty Equipment Name");
+       }}
 
     public boolean isAvailable() {
         return available;

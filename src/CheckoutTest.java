@@ -15,11 +15,11 @@ class CheckoutTest {
 
     @BeforeEach
     void setUp() {
-        // Both lists are static, so reset both before every test.
+
         Equipment.setAllEquipment(new ArrayList<>());
         new Checkout().getAllcheckouts().clear();
 
-        customer = new Customer();
+        customer = new Customer("Taylor", "username", "password");
         bike = new Equipment("Bike", true);
         kayak = new Equipment("Kayak", true);
         bike.getAllEquipment().add(bike);
@@ -57,7 +57,7 @@ class CheckoutTest {
     @DisplayName("Setters replace customer and equipment")
     void settersWork() {
         Checkout c = new Checkout();
-        Customer other = new Customer();
+        Customer other = new Customer("Mike", "username", "password");
 
         c.setCustomer(other);
         c.setEquipment(kayak);

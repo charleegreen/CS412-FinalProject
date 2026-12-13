@@ -53,7 +53,9 @@ public class Checkout {
     }
 
     public void setCustomer(Customer customer) {
-        this.customer = customer;
+        if(customer != null && customer.getName() != null && !customer.getName().isBlank()) {
+            this.customer = customer;
+        } else {System.out.println("Empty customer, use detailed instance");}
     }
 
     public Date getReturnDate() {
@@ -65,8 +67,9 @@ public class Checkout {
     }
 
     public void setEquipment(Equipment equipment) {
+        if (equipment != null && equipment.getName() != null && !equipment.getName().isBlank()) {
         this.equipment = equipment;
-    }
+    }else {System.out.println("Empty Equipment, use detailed instance");}}
 
     public void setReturned(boolean returned) {
         this.returned = returned;

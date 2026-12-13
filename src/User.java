@@ -25,8 +25,11 @@ abstract public class User {
     }
 
     public void setName(String name) {
+        if(name != null && !name.isBlank()) {
         this.name = name;
-    }
+    }else {
+            System.out.println("Empty Name");
+        }}
 
     public void setUsername(String username) {
         this.username = username;
@@ -34,6 +37,10 @@ abstract public class User {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public String getName() {
+        return name;
     }
 
     abstract ArrayList<Equipment> viewEquipment();
