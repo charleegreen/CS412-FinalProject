@@ -48,6 +48,16 @@ public class Checkout {
         }
     }
 
+    public ArrayList<Checkout> individualCustomerHistory(Customer c){
+        ArrayList<Checkout> individual = new ArrayList<Checkout>();
+        for (Checkout check : allcheckouts) {
+            if (check.getCustomer() == c) {
+                individual.add(check);
+            }
+        }
+        return individual;
+    }
+
     public Customer getCustomer() {
         return customer;
     }

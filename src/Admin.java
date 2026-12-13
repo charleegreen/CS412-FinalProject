@@ -32,7 +32,7 @@ public class Admin extends User {
     ArrayList<Equipment> viewEquipment() {
         Equipment equipment = new Equipment();
         ArrayList<Equipment> all = equipment.getAllEquipment();
-        return all;
+        return new ArrayList<>(all);
     }
 
     public void RemoveEquipment(Equipment equipment) {
@@ -42,5 +42,22 @@ public class Admin extends User {
 
     public Customer viewBorrower(Checkout c) {
         return c.getCustomer();
+    }
+
+    public ArrayList<Checkout> viewAllCheckouts(){
+        Checkout c = new Checkout();
+        return  new ArrayList<>(c.getAllcheckouts());
+    }
+
+    public ArrayList<Checkout> viewCheckoutsForOneEquipment(Equipment e) {
+        Checkout c = new Checkout();
+        ArrayList<Checkout> all = c.getAllcheckouts();
+        ArrayList<Checkout> checkouts = new ArrayList<Checkout>();
+        for (Checkout check : all) {
+            if (check.getEquipment() == e) {
+                checkouts.add(check);
+            }
+        }
+        return checkouts;
     }
 }

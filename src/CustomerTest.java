@@ -120,4 +120,80 @@ class CustomerTest {
 
         assertFalse(kayak.isAvailable());
     }
+
+
+    @Test
+    @DisplayName("History is empty for a customer who hasn't checked anything out")
+    void historyEmpty() {
+        ArrayList<Checkout> history = customer.viewCheckoutHistory();
+
+        assertNotNull(history);
+        assertTrue(history.isEmpty());
+    }
+
+    @Test
+    @DisplayName("History shows the customer's own checkouts")
+    void historyShowsOwn() {
+        Equipment helmet = new Equipment("Helmet", true);
+        bike.getAllEquipment().add(helmet);
+
+        customer.checkOutEquipment(bike, nextWeek);
+        customer.checkOutEquipment(helmet, nextWeek);
+
+        ArrayList<Checkout> history = customer.viewCheckoutHistory();
+        assertEquals(2, history.size());
+        for (Checkout c : history) {
+            assertSame(customer, c.getCustomer());
+        }
+    }
+
+    @Test
+    @DisplayName("History does NOT show other customers' checkouts")
+    void historyHidesOthers() {
+        Customer other = new Customer("Jordan", "jordan1", "pw");
+        Equipment helmet = new Equipment("Helmet", true);
+        bike.getAllEquipment().add(helmet);
+
+        customer.checkOutEquipment(bike, nextWeek);
+        other.checkOutEquipment(helmet, nextWeek);
+
+        ArrayList<Checkout> history = customer.viewCheckoutHistory();
+        assertEquals(1, history.size());
+        assertSame(bike, history.get(0).getEquipment());
+    }
+
+    @Test
+    @DisplayName("History does NOT show checkouts from a different customer with the same name")
+    void historyHidesSameName() {
+        Customer twin = new Customer("Taylor", "taylor2", "pw");
+        Equipment helmet = new Equipment("Helmet", true);
+        bike.getAllEquipment().add(helmet);
+
+        customer.checkOutEquipment(bike, nextWeek);
+        twin.checkOutEquipment(helmet, nextWeek);
+
+        assertEquals(1, customer.viewCheckoutHistory().size());
+        assertEquals(1, twin.viewCheckoutHistory().size());
+    }
+
+    @Test
+    @DisplayName("History includes returned checkouts")
+    void historyIncludesReturned() {
+        customer.checkOutEquipment(bike, nextWeek);
+        customer.returnEquipment(bike);
+        customer.checkOutEquipment(bike, nextWeek);
+
+        assertEquals(2, customer.viewCheckoutHistory().size());
+    }
+
+    @Test
+    @DisplayName("Changing the history list doesn't change the real checkout list")
+    void historyIsCopy() {
+        customer.checkOutEquipment(bike, nextWeek);
+
+        customer.viewCheckoutHistory().clear();
+
+        assertEquals(1, customer.viewCheckoutHistory().size());
+        assertEquals(1, new Checkout().getAllcheckouts().size());
+    }
 }

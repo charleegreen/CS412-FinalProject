@@ -35,5 +35,10 @@ public class Customer extends User {
         checkout.ReturnedEquipment(e);
     }
 
+    public ArrayList<Checkout> viewCheckoutHistory() {
+        Checkout c = new Checkout();
+        return c.individualCustomerHistory(this);
+    }
+
 
 }
