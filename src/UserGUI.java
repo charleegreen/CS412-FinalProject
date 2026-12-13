@@ -1,7 +1,6 @@
 import javax.swing.*;
 import java.awt.*;
-/*
-//I know that these need changed, just getting things down to adjust later!!
+
 public class UserGUI {
     private JFrame jFrame;
     private JPanel inputPanel, namePanel, gallonsPanel, typePanel,
@@ -92,4 +91,4 @@ public class UserGUI {
 
 }
 
- */
+ 
