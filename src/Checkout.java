@@ -21,13 +21,14 @@ public class Checkout {
         setReturnDate(returnDate);
         setReturned(false);
         setCheckoutDate(Date.from(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant()));
-        registerCheckout(this);
+        if (customer != null && equipment != null) {
+        registerCheckout(this);}
     }
 
     public void registerCheckout(Checkout c) {
         Equipment e = new Equipment();
         allcheckouts.add(c);
-        e.changeAvailability(c.equipment);
+        c.getEquipment().setAvailable(false);
 
     }
 
@@ -43,7 +44,7 @@ public class Checkout {
         for (Checkout c : allcheckouts) {
             if (c.equipment == e && !c.returned) {
                 updateReturn(c);
-                eq.changeAvailability(e);
+                c.getEquipment().setAvailable(true);
             }
         }
     }
@@ -60,6 +61,10 @@ public class Checkout {
 
     public Customer getCustomer() {
         return customer;
+    }
+
+    public boolean isReturned() {
+        return returned;
     }
 
     public void setCustomer(Customer customer) {

@@ -27,13 +27,22 @@ public class Customer extends User {
     }
 
     public void checkOutEquipment(Equipment e, Date expReturn){
-        Checkout checkout = new Checkout(this, e, expReturn );
+        if (e != null && e.getAllEquipment().contains(e) &&
+                e.isAvailable() && expReturn != null &&
+                !expReturn.before(Date.from(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant()))) {
+            Checkout checkout = new Checkout(this, e, expReturn);
+        }
     }
 
     public void returnEquipment(Equipment e) {
         Checkout checkout = new Checkout();
-        checkout.ReturnedEquipment(e);
-    }
+        ArrayList<Checkout> personal = checkout.individualCustomerHistory(this);
+        for (Checkout c : personal) {
+            if (c.getEquipment() == e && !c.isReturned()) {
+                c.updateReturn(c);
+                c.getEquipment().setAvailable(true);
+            }
+    }}
 
     public ArrayList<Checkout> viewCheckoutHistory() {
         Checkout c = new Checkout();
