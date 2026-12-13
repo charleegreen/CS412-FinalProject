@@ -1,6 +1,6 @@
 import javax.swing.*;
 import java.awt.*;
-
+/*
 public class UserGUI {
     private JFrame jFrame;
     private JPanel inputPanel, namePanel, gallonsPanel, typePanel,
@@ -92,3 +92,4 @@ public class UserGUI {
 }
 
  
+*/
