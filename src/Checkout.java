@@ -11,6 +11,7 @@ public class Checkout {
     private Date checkoutDate;
     private Date ReturnDate;
     private boolean returned;
+    private int id;
 
 
     static private ArrayList<Checkout> allcheckouts = new ArrayList<Checkout>();
@@ -85,6 +86,14 @@ public class Checkout {
 
     public Equipment getEquipment() {
         return equipment;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public void setEquipment(Equipment equipment) {

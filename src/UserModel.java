@@ -1,8 +1,13 @@
+import java.lang.reflect.Array;
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Function;
 
 public class UserModel {
     private static Connection connection;
+    private static Map<String, Function<ResultSet, User>> userCreate = new HashMap<>();
 
 
     public UserModel() {
@@ -13,6 +18,10 @@ public class UserModel {
             createEquipment();
             createUser();
             createCheckout();
+
+            userCreate.put("customer", UserModel::customerResultSet);
+            userCreate.put("admin", UserModel::adminResultSet);
+
 
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -113,13 +122,203 @@ public class UserModel {
 
 
         try {
-            PreparedStatement preparedStatement = connection.prepareStatement(cmdInsert);
+            PreparedStatement preparedStatement = connection.prepareStatement(cmdInsert, Statement.RETURN_GENERATED_KEYS);
             c.prepareInsertStatement(preparedStatement);
             preparedStatement.executeUpdate();
+            ResultSet keys = preparedStatement.getGeneratedKeys();
+            if (keys.next()) {
+                c.setId(keys.getInt(1));
+            }
             System.out.println("inserted a record");
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
 
     }
+
+    private static void deleteCheckout(Equipment e) {
+        String cmdInsert = "DELETE FROM checkout WHERE equipment_id = ? ";
+
+        PreparedStatement preparedStatement = null;
+        try {
+            preparedStatement = connection.prepareStatement(cmdInsert);
+            preparedStatement.setInt(1,e.getId());
+            preparedStatement.executeUpdate();
+            System.out.println("deleted checkouts for an equipment");
+        } catch (SQLException ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+
+    public static void deleteEquipment(Equipment e) {
+        deleteCheckout(e);
+        String cmdInsert= "DELETE FROM equipment WHERE equipment_id = ?";
+
+        PreparedStatement preparedStatement = null;
+        try {
+            preparedStatement = connection.prepareStatement(cmdInsert);
+            preparedStatement.setInt(1,e.getId());
+            preparedStatement.executeUpdate();
+            System.out.println("deleted an equipment");
+        } catch (SQLException ex) {
+            throw new RuntimeException(ex);
+        }
+
+    }
+
+    public static void updateEquipment(Equipment e){
+        String cmdUpdate = "UPDATE equipment SET name = ?, available = ? WHERE equipment_id = ?";
+
+        try {
+            PreparedStatement preparedStatement = connection.prepareStatement(cmdUpdate);
+            preparedStatement.setString(1, e.getName());
+            preparedStatement.setBoolean(2,e.isAvailable());
+            preparedStatement.setInt(3, e.getId());
+            preparedStatement.executeUpdate();
+            System.out.println("updated equipment");
+        } catch (SQLException ex) {
+            throw new RuntimeException(ex);
+        }
+
+    }
+
+    public static void updateCheckout(Checkout c) {
+        String cmdUpdate = "UPDATE checkout SET returned = ?, return_date = ? WHERE checkout_id = ?";
+
+        try {
+            PreparedStatement preparedStatement = connection.prepareStatement(cmdUpdate);
+            preparedStatement.setBoolean(1, c.isReturned());
+            preparedStatement.setDate(2, (Date) c.getReturnDate());
+            preparedStatement.executeUpdate();
+            System.out.println("updated checkout");
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+    }
+
+    public static ArrayList<User> getAllUsers(){
+        ArrayList<User> users = new ArrayList<>();
+        String cmdSelect = "SELECT name, username, password_hash, role, user_id FROM user";
+
+        try {
+            Statement statement = connection.createStatement();
+            ResultSet resultSet = statement.executeQuery(cmdSelect);
+
+            while (resultSet.next()) {
+                String role = resultSet.getString("role").toLowerCase();
+                User u = userCreate.get(role).apply(resultSet);
+                users.add(u);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return users;
+    }
+
+    public static ArrayList<Equipment> getAllEquipment(){
+        ArrayList<Equipment> equipment = new ArrayList<>();
+        String cmdSelect = "SELECT name, available, equipment_id FROM equipment";
+
+        try {
+            Statement statement = connection.createStatement();
+            ResultSet resultSet = statement.executeQuery(cmdSelect);
+
+            while (resultSet.next()) {
+                equipment.add(equipmentResultSet(resultSet));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return equipment;
+    }
+
+    public static ArrayList<Checkout> getAllCheckouts(ArrayList<User> users, ArrayList<Equipment> equipment){
+        Map<Integer, Customer> customersById = new HashMap<>();
+        for (User u : users){
+            if ( u instanceof Customer){
+                customersById.put(u.getId(), (Customer) u);
+            }
+        }
+        Map<Integer, Equipment> equipmentById = new HashMap<>();
+        for (Equipment e : equipment) {
+            equipmentById.put(e.getId(), e);
+        }
+
+        ArrayList<Checkout> checkouts = new ArrayList<>();
+        String cmdSelect = "SELECT user_id, equipment_id, checkout_id, checkout_date, return_date, returned FROM checkout";
+
+        Statement statement = null;
+        try {
+            statement = connection.createStatement();
+            ResultSet resultSet = statement.executeQuery(cmdSelect);
+
+            while (resultSet.next()) {
+                checkouts.add(checkoutResultSet(resultSet, customersById, equipmentById));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return checkouts;
+    }
+    private static Customer customerResultSet(ResultSet rs) {
+        try {
+             Customer c = new Customer(
+                    rs.getString("name"),
+                    rs.getString("username"),
+                    rs.getString("password_hash")
+            );
+            c.setId(rs.getInt("user_id"));
+            return c;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+    public static Admin adminResultSet(ResultSet rs) {
+        try {
+            Admin a =  new Admin(
+                    rs.getString("name"),
+                    rs.getString("username"),
+                    rs.getString("password_hash")
+            );
+            a.setId(rs.getInt("user_id"));
+            return a;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public static Equipment equipmentResultSet(ResultSet rs) {
+        try {
+            Equipment e = new Equipment(
+                    rs.getString("name"),
+                    rs.getBoolean("available")
+            );
+            e.setId(rs.getInt("equipment_id"));
+            return e;
+        } catch (SQLException ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+
+    public static Checkout checkoutResultSet(ResultSet rs, Map<Integer, Customer> customersById, Map<Integer, Equipment> equipmentById) {
+
+        try {
+            Checkout c = new Checkout();
+            c.setId(rs.getInt("checkout_id"));
+            c.setCustomer(customersById.get(rs.getInt("user_id")));
+            c.setEquipment(equipmentById.get(rs.getInt("equipment_id")));
+            c.setCheckoutDate(rs.getDate("checkout_date"));
+            c.setReturnDate(rs.getDate("return_date"));
+            c.setReturned(rs.getBoolean("returned"));
+            return c;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+    }
+
+
+
+
 }
