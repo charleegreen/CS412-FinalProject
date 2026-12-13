@@ -39,4 +39,8 @@ public class Admin extends User {
         Equipment e = new Equipment();
         e.RemoveEquipment(equipment);
     }
+
+    public Customer viewBorrower(Checkout c) {
+        return c.getCustomer();
+    }
 }
