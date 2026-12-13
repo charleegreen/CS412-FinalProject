@@ -1,4 +1,3 @@
-import java.lang.reflect.Array;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -188,7 +187,8 @@ public class UserModel {
         try {
             PreparedStatement preparedStatement = connection.prepareStatement(cmdUpdate);
             preparedStatement.setBoolean(1, c.isReturned());
-            preparedStatement.setDate(2, (Date) c.getReturnDate());
+            preparedStatement.setDate(2, new java.sql.Date(c.getReturnDate().getTime()));
+            preparedStatement.setInt(3, c.getId());
             preparedStatement.executeUpdate();
             System.out.println("updated checkout");
         } catch (SQLException e) {
