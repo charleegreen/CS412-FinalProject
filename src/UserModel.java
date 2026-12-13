@@ -1,12 +1,18 @@
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
+
+
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 public class UserModel {
     private static Connection connection;
     private static Map<String, Function<ResultSet, User>> userCreate = new HashMap<>();
+
+    private static final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
 
     public UserModel() {
@@ -84,6 +90,7 @@ public class UserModel {
 
         try {
             PreparedStatement preparedStatement = connection.prepareStatement(cmdInsert, Statement.RETURN_GENERATED_KEYS);
+            u.setPassword(encoder.encode(u.getPassword()));
             u.prepareInsertStatement(preparedStatement);
             preparedStatement.executeUpdate();
 
@@ -314,9 +321,39 @@ public class UserModel {
             return c;
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }}
+
+        public static User authenticate (String username, String password) {
+        User user = findUser(username);
+
+        if (user!= null && encoder.matches(password, user.getPassword())){
+            return user;
+        }
+        return null;
+
         }
 
-    }
+        private static User findUser(String username) {
+        String find = """
+                SELECT user_id, name,username, password_hash, role FROM user WHERE username = ?""";
+
+            try {
+                PreparedStatement preparedStatement = connection.prepareStatement(find);
+                preparedStatement.setString(1, username);
+
+                ResultSet resultSet = preparedStatement.executeQuery();
+                if (resultSet.next()) {
+                    String role = resultSet.getString("role").toLowerCase();
+                    return userCreate.get(role).apply(resultSet);
+                }
+            } catch (SQLException e) {
+                throw new RuntimeException("Could not look up user",e);
+            }
+            return null;
+
+        }
+
+
 
 
 

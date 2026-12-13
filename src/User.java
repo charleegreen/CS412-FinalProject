@@ -15,7 +15,6 @@ abstract public class User {
     private int id;
 
 
-    static private ArrayList<User> allUsers = new ArrayList<User>();
 
     public User() {
         System.out.println("general user created");
@@ -36,11 +35,18 @@ abstract public class User {
         }}
 
     public void setUsername(String username) {
-        this.username = username;
+        if (username != null && !username.isBlank()) {
+            this.username = username;
+        }else { System.out.println("Empty username");
+        }
+
     }
 
     public void setPassword(String password) {
-        this.password = password;
+       if (password != null && !password.isBlank()) {
+           this.password = password;
+       } else { System.out.println("Empty Password");}
+
     }
 
     public int getId() {
