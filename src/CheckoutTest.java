@@ -83,31 +83,31 @@ class CheckoutTest {
     }
 
     @Test
-    @DisplayName("ReturnedEquipment makes the returned item available")
+    @DisplayName("returnedEquipment makes the returned item available")
     void returnedEquipmentFreesItem() {
         new Checkout(customer, bike, new Date());
 
-        new Checkout().ReturnedEquipment(bike);
+        new Checkout().returnedEquipment(bike);
 
         assertTrue(bike.isAvailable());
     }
 
     @Test
-    @DisplayName("ReturnedEquipment doesn't touch other checked-out items")
+    @DisplayName("returnedEquipment doesn't touch other checked-out items")
     void returnedEquipmentOnlyThatItem() {
         new Checkout(customer, bike, new Date());
         new Checkout(customer, kayak, new Date());
 
-        new Checkout().ReturnedEquipment(bike);
+        new Checkout().returnedEquipment(bike);
 
         assertTrue(bike.isAvailable());
         assertFalse(kayak.isAvailable());
     }
 
     @Test
-    @DisplayName("ReturnedEquipment does nothing for an item with no checkout")
+    @DisplayName("returnedEquipment does nothing for an item with no checkout")
     void returnedEquipmentNoCheckout() {
-        new Checkout().ReturnedEquipment(bike);
+        new Checkout().returnedEquipment(bike);
 
         assertTrue(bike.isAvailable());
     }
@@ -118,7 +118,7 @@ class CheckoutTest {
         new Checkout(customer, bike, new Date());   // last week's checkout (already returned)
         new Checkout(customer, bike, new Date());   // today's checkout
 
-        new Checkout().ReturnedEquipment(bike);
+        new Checkout().returnedEquipment(bike);
 
         assertTrue(bike.isAvailable());
     }

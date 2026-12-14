@@ -26,8 +26,10 @@ public class LoginController {
                 AdminPanel adminView = new AdminPanel();
                 new AdminController(adminView, (Admin) user);
                 view.dispose();
-            } else if (user != null) {
-                view.showMessage("Welcome " + user.getName());
+            } else if (user instanceof Customer) {
+                CustomerPanel customerView = new CustomerPanel();
+                new CustomerController(customerView, (Customer) user);
+                view.dispose();
             } else {
                 view.showMessage("Invalid username or password");
             }

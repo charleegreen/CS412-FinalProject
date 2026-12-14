@@ -9,7 +9,7 @@ public class AdminController {
     private AdminPanel view;
     private Admin admin;
 
-    private ArrayList<User> users;   // everyone loaded from the database
+    private ArrayList<User> users;
 
     private static final String[] CHECKOUT_COLUMNS =
             {"Checkout ID", "Customer", "Equipment", "Checked Out", "Return Date", "Returned"};
@@ -30,15 +30,15 @@ public class AdminController {
         view.addActionListenerShowAllEquip(new ShowAllEquipListener());
         view.addActionListenerApply(new ApplyListener());
         view.addActionListenerLogout(new LogoutListener());
+        view.addActionListenerAddAdmin(new AddAdminListener());
 
         reloadData();
         showAllCheckouts();
     }
 
-    // ---------- loading ----------
 
-    // reads everything from the database and fills the in-memory lists
-    // that the Admin / Customer / Checkout methods use
+
+
     private void reloadData() {
         users = UserModel.getAllUsers();
         ArrayList<Equipment> equipment = UserModel.getAllEquipment();
@@ -49,7 +49,7 @@ public class AdminController {
         shared.addAll(UserModel.getAllCheckouts(users, equipment));
     }
 
-    // ---------- turning model objects into table rows ----------
+
 
     private Object[][] checkoutRows(ArrayList<Checkout> checkouts) {
         Object[][] rows = new Object[checkouts.size()][];
@@ -80,16 +80,27 @@ public class AdminController {
         return d == null ? "" : DATE_FORMAT.format(d);
     }
 
-    // ---------- finding things from the search box ----------
 
     private Customer findCustomer(String text) {
+
         for (User u : users) {
-            if (u instanceof Customer &&
-                    (text.equalsIgnoreCase(u.getUsername()) || text.equalsIgnoreCase(u.getName()))) {
+            if (u instanceof Customer && text.equalsIgnoreCase(u.getUsername())) {
                 return (Customer) u;
             }
         }
-        return null;
+
+        Customer match = null;
+        for (User u : users) {
+            if (u instanceof Customer && text.equalsIgnoreCase(u.getName())) {
+                if (match != null) {
+                    view.showMessage("More than one customer is named " + text
+                            + ". Search by username instead.");
+                    return null;
+                }
+                match = (Customer) u;
+            }
+        }
+        return match;
     }
 
     private Equipment findEquipmentByName(String text) {
@@ -110,7 +121,6 @@ public class AdminController {
         return null;
     }
 
-    // ---------- screens ----------
 
     private void showAllCheckouts() {
         view.setRecordsInfo("All checkouts");
@@ -121,7 +131,7 @@ public class AdminController {
         view.showEquipmentTable(EQUIPMENT_COLUMNS, equipmentRows(admin.viewEquipment()));
     }
 
-    // ---------- listeners: top menu ----------
+
 
     private class RecordsListener implements ActionListener {
         @Override
@@ -141,7 +151,7 @@ public class AdminController {
         }
     }
 
-    // ---------- listeners: View Records ----------
+
 
     private class AllCheckoutsListener implements ActionListener {
         @Override
@@ -181,7 +191,6 @@ public class AdminController {
         }
     }
 
-    // ---------- listeners: Adjust Equipment ----------
 
     private class EquipSearchListener implements ActionListener {
         @Override
@@ -263,6 +272,15 @@ public class AdminController {
                 view.dispose();
                 LoginPanel login = new LoginPanel();
                 new LoginController(login);
+            }
+        }
+
+        private class AddAdminListener implements ActionListener {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                CreateAccountPanel addView = new CreateAccountPanel();
+                addView.setTitle("Add Admin");
+                new CreateAccountController(addView, true);
             }
         }
 

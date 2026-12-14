@@ -5,20 +5,20 @@ import java.awt.event.ActionListener;
 
 public class AdminPanel extends JFrame {
 
-    // top menu
-    private JButton recordsButton, adjustButton;
 
-    // the two screens, swapped with a CardLayout
+    private JButton recordsButton, adjustButton, addAdminButton;
+
+
     private JPanel cards;
     private CardLayout cardLayout;
 
-    // ---- View Records screen ----
+
     private JTextField recordsSearchField;
     private JButton allCheckoutsButton, customerButton, equipHistoryButton, logoutButton;
     private JLabel recordsInfoLabel;
     private JTable recordsTable;
 
-    // ---- Adjust Equipment screen ----
+
     private JTextField equipSearchField;
     private JButton equipSearchButton, showAllEquipButton;
     private JCheckBox addBox, editBox, deleteBox;
@@ -30,6 +30,7 @@ public class AdminPanel extends JFrame {
     public AdminPanel() {
         recordsButton = new JButton("View Records");
         adjustButton = new JButton("Adjust Equipment");
+        addAdminButton = new JButton("Add Admin");
         logoutButton = new JButton("Log Out");
 
         recordsSearchField = new JTextField(12);
@@ -54,13 +55,14 @@ public class AdminPanel extends JFrame {
     }
 
     public void initializeAdmin() {
-        // top menu
+
         JPanel menu = new JPanel();
         menu.add(recordsButton);
         menu.add(adjustButton);
+        menu.add(addAdminButton);
         menu.add(logoutButton);
 
-        // ---- View Records screen ----
+
         JPanel recordsOptions = new JPanel();
         recordsOptions.add(allCheckoutsButton);
         recordsOptions.add(new JLabel("Search:"));
@@ -76,14 +78,14 @@ public class AdminPanel extends JFrame {
         recordsScreen.add(recordsTop, BorderLayout.NORTH);
         recordsScreen.add(new JScrollPane(recordsTable), BorderLayout.CENTER);
 
-        // ---- Adjust Equipment screen ----
+
         JPanel searchRow = new JPanel();
         searchRow.add(new JLabel("Search:"));
         searchRow.add(equipSearchField);
         searchRow.add(equipSearchButton);
         searchRow.add(showAllEquipButton);
 
-        // a ButtonGroup makes the check boxes "pick only one"
+
         ButtonGroup modeGroup = new ButtonGroup();
         modeGroup.add(addBox);
         modeGroup.add(editBox);
@@ -110,7 +112,7 @@ public class AdminPanel extends JFrame {
         adjustScreen.add(adjustTop, BorderLayout.NORTH);
         adjustScreen.add(new JScrollPane(equipTable), BorderLayout.CENTER);
 
-        // stack the two screens
+
         cardLayout = new CardLayout();
         cards = new JPanel(cardLayout);
         cards.add(recordsScreen, "records");
@@ -127,7 +129,6 @@ public class AdminPanel extends JFrame {
         setVisible(true);
     }
 
-    // ---------- switching screens ----------
 
     public void showRecordsScreen() {
         cardLayout.show(cards, "records");
@@ -137,7 +138,6 @@ public class AdminPanel extends JFrame {
         cardLayout.show(cards, "adjust");
     }
 
-    // ---------- tables ----------
 
     public void showRecordsTable(String[] columns, Object[][] rows) {
         recordsTable.setModel(new DefaultTableModel(rows, columns));
@@ -151,7 +151,7 @@ public class AdminPanel extends JFrame {
         recordsInfoLabel.setText("  " + text);
     }
 
-    // id from the first column of the clicked equipment row, or -1 if none
+
     public int getSelectedEquipmentId() {
         int row = equipTable.getSelectedRow();
         if (row == -1) {
@@ -160,7 +160,6 @@ public class AdminPanel extends JFrame {
         return (int) equipTable.getValueAt(row, 0);
     }
 
-    // ---------- getters ----------
 
     public String getRecordsSearch() {
         return recordsSearchField.getText();
@@ -199,7 +198,6 @@ public class AdminPanel extends JFrame {
         JOptionPane.showMessageDialog(this, message);
     }
 
-    // ---------- listeners ----------
 
     public void addActionListenerRecords(ActionListener listener) {
         recordsButton.addActionListener(listener);
@@ -235,5 +233,9 @@ public class AdminPanel extends JFrame {
 
     public void addActionListenerLogout(ActionListener listener){
         logoutButton.addActionListener(listener);
+    }
+
+    public void addActionListenerAddAdmin(ActionListener listener){
+        addAdminButton.addActionListener(listener);
     }
 }

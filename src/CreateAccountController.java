@@ -4,9 +4,16 @@ import java.awt.event.ActionListener;
 public class CreateAccountController {
 
     private CreateAccountPanel view;
+    private boolean makeAdmin;
 
-    public CreateAccountController(CreateAccountPanel view) {
+    public CreateAccountController(CreateAccountPanel view){
+        this(view, false);
+    }
+
+    public CreateAccountController(CreateAccountPanel view, boolean makeAdmin) {
         this.view = view;
+        this.makeAdmin = makeAdmin;
+
 
         view.addActionListenerCreate(new CreateListener());
         view.addActionListenerCancel(new CancelListener());
@@ -30,17 +37,27 @@ public class CreateAccountController {
                 return;
             }
 
-            Customer customer = new Customer(name, username, password);
+            User newUser;
+            if (makeAdmin) {
+                newUser = new Admin(name, username, password);
+            } else {
+                newUser = new Customer(name, username, password);
+            }
 
             try {
-                UserModel.insertUser(customer);
+                UserModel.insertUser(newUser);
+
             } catch (RuntimeException ex) {
                 // username is UNIQUE in the database
                 view.showMessage("That username is already taken.");
                 return;
             }
 
-            view.showMessage("Account created! You can log in now.");
+            if (makeAdmin) {
+                view.showMessage("Admin added.");
+            } else {
+                view.showMessage("Account created! You can log in now.");
+            }
             view.dispose();
         }
     }

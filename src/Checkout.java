@@ -40,7 +40,7 @@ public class Checkout {
                 c.setReturned(true);
     }
 
-    public void ReturnedEquipment(Equipment e) {
+    public void returnedEquipment(Equipment e) {
         Equipment eq = new Equipment();
         Date now = Date.from(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant());
 

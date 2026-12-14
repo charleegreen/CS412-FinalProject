@@ -20,23 +20,6 @@ public class Main {
         }
         LoginPanel login = new LoginPanel();
         new LoginController(login);
-        /*
-        Customer alex = new Customer("Alex", "alex" , "pass123");
-        Admin boss = new Admin("Boss", "boss" , "admin123");
-        UserModel.insertUser(alex);
-        UserModel.insertUser(boss);
-
-        Equipment bike = new Equipment("Bike " , true);
-        boss.AddEquipment(bike);
-        UserModel.insertEquipment(bike);
-
-
-        Date nextWeek = Date.from(LocalDate.now().plusDays(7)
-                .atStartOfDay(ZoneId.systemDefault()).toInstant());
-        alex.checkOutEquipment(bike, nextWeek);
-        ArrayList<Checkout> history = alex.viewCheckoutHistory();
-        */
-
 
 
     }
